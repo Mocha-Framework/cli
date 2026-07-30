@@ -17,14 +17,23 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "dev": "tsx src/index.ts"
+    "dev": "tsx src/index.ts",
+    "prepublishOnly": "tsc"
   },
+  "files": [
+    "dist/",
+    "bin/",
+    "templates/"
+  ],
   "dependencies": {
     "chalk": "^5.3.0",
     "commander": "^12.0.0",
     "ora": "^8.0.0",
     "@inquirer/prompts": "^7.0.0",
-    "@mocha/kit": "^0.1.0",
+    "@mocha/core": "^0.1.0",
+    "esbuild": "^0.25.0"
+  },
+  "devDependencies": {
     "tsx": "^4.15.0"
   }
 }

@@ -3,7 +3,7 @@ import {
   QProperty,
   qproperty,
 } from "@mocha/core";
-import { QMLComponent, qml, runApp } from "@mocha/qml";
+import { QMLComponent, qml, runApp } from "@mocha/core/qml";
 
 @QMLComponent({
   autoBind: true,
@@ -94,7 +94,7 @@ import { QMLComponent, qml, runApp } from "@mocha/qml";
                 }
 
                 Text {
-                  text: "Built with @mocha/native + MochaDS"
+                  text: "Built with @mocha/bridge-napi + MochaDS"
                   font.pixelSize: Theme.typography.sizeMd
                   color: Theme.colors.subtext0
                 }

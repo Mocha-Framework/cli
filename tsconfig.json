@@ -5,10 +5,7 @@
     "rootDir": "src"
   },
   "references": [
-    { "path": "../shared" },
-    { "path": "../core" },
-    { "path": "../qml" },
-    { "path": "../kit" }
+    { "path": "../core" }
   ],
   "include": ["src"]
 }

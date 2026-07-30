@@ -3,7 +3,7 @@ import {
   QProperty,
   qproperty,
 } from "@mocha/core";
-import { QMLComponent, qml } from "@mocha/qml";
+import { QMLComponent, qml } from "@mocha/core/qml";
 
 @QMLComponent({
   autoBind: true,

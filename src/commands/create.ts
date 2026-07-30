@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { join, basename, dirname, relative } from "path";
+import { join, basename, dirname } from "path";
 import { existsSync, mkdirSync, readdirSync, statSync } from "fs";
 import { readFile, writeFile, rm, cp } from "fs/promises";
 import { fileURLToPath } from "url";
@@ -125,10 +125,13 @@ export const createCommand = new Command("create")
 
     console.log("\n" + chalk.bold("Next steps:"));
     console.log(`  cd ${name}`);
-    if (templateDir === "native") {
+    if (templateDir === "native" || templateDir === "hybrid") {
       console.log("  npm install");
-      console.log("  npm run dev     # opens QML window via napi-rs + Qt");
-    } else if (templateDir === "hybrid" || templateDir === "node") {
+      console.log("  npm run dev");
+      console.log("");
+      console.log(chalk.dim("  For local development with linked packages:"));
+      console.log(chalk.dim("  npm link @mocha/core @mocha/qml @mocha/bridge-napi"));
+    } else if (templateDir === "node") {
       console.log("  npm install");
       console.log("  npm run dev");
     } else if (templateDir === "python") {
@@ -345,61 +348,29 @@ async function generateProject(
     "MochaDS cloned into ui/MochaDS/. Install dependencies with: npm install"
   );
 
-  // Replace npm versions with file: paths for local dev
   if (isHybrid || isNative) {
-    await linkLocalPackages(targetDir);
+    await setupNpmLinkInstructions(targetDir);
   }
 }
 
-async function linkLocalPackages(targetDir: string) {
+async function setupNpmLinkInstructions(targetDir: string) {
   const pkgPath = join(targetDir, "package.json");
   if (!existsSync(pkgPath)) return;
 
   let pkg = JSON.parse(await readFile(pkgPath, "utf-8"));
 
-  const monorepoRoot = findMonorepoRoot(process.cwd());
-  if (!monorepoRoot) return;
-
-  const packagesDir = join(monorepoRoot, "packages");
-  const relToPackages = relative(targetDir, packagesDir);
-
   const mochaDeps = [
     "@mocha/core",
-     "@mocha/native",
-    "@mocha/qml",
+    "@mocha/bridge-napi",
     "@mocha/cli",
-    "@mocha/kit",
-    "@mocha/shared",
   ];
 
-  let modified = false;
   for (const dep of mochaDeps) {
-    const pkgName = dep.replace("@mocha/", "");
-    const pkgDir = join(relToPackages, pkgName);
-    if (pkg.dependencies?.[dep]) {
-      pkg.dependencies[dep] = `file:${pkgDir}`;
-      modified = true;
-    }
-    if (pkg.devDependencies?.[dep]) {
-      pkg.devDependencies[dep] = `file:${pkgDir}`;
-      modified = true;
+    if (!pkg.dependencies?.[dep]) {
+      pkg.dependencies = pkg.dependencies || {};
+      pkg.dependencies[dep] = "^0.1.0";
     }
   }
 
-  if (modified) {
-    await writeFile(pkgPath, JSON.stringify(pkg, null, 2) + "\n", "utf-8");
-  }
-}
-
-function findMonorepoRoot(from: string): string | null {
-  let dir = from;
-  for (let i = 0; i < 10; i++) {
-    if (existsSync(join(dir, "packages", "core", "package.json"))) {
-      return dir;
-    }
-    const parent = dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  return null;
+  await writeFile(pkgPath, JSON.stringify(pkg, null, 2) + "\n", "utf-8");
 }
