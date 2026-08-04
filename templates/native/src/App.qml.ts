@@ -2,8 +2,8 @@ import {
   QObject,
   QProperty,
   qproperty,
-} from "@mocha/core";
-import { QMLComponent, qml, runApp } from "@mocha/core/qml";
+} from "@mocha-framework/core";
+import { QMLComponent, qml, runApp } from "@mocha-framework/core/qml";
 
 @QMLComponent({
   autoBind: true,
@@ -46,7 +46,7 @@ import { QMLComponent, qml, runApp } from "@mocha/core/qml";
                 }
 
                 Text {
-                  text: "Count: " + root.count
+                  text: "Count: " + controller.count
                   font.pixelSize: Theme.typography.sizeXl
                   color: Theme.colors.mauve
                 }
@@ -57,12 +57,12 @@ import { QMLComponent, qml, runApp } from "@mocha/core/qml";
                     text: "Reset"
                     variant: "secondary"
                     color: "green"
-                    onClicked: root.count = 0
+                    onClicked: controller.count = 0
                   }
                   Button {
                     text: "+1"
                     color: "mauve"
-                    onClicked: root.count = root.count + 1
+                    onClicked: controller.count = controller.count + 1
                   }
                 }
 
@@ -94,7 +94,7 @@ import { QMLComponent, qml, runApp } from "@mocha/core/qml";
                 }
 
                 Text {
-                  text: "Built with @mocha/bridge-napi + MochaDS"
+                  text: "Built with @mocha-framework/bridge-napi + MochaDS"
                   font.pixelSize: Theme.typography.sizeMd
                   color: Theme.colors.subtext0
                 }

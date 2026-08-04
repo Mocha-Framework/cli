@@ -3,8 +3,8 @@ import {
   QProperty,
   QApplication,
   qproperty,
-} from "@mocha/core";
-import { QMLComponent, qml } from "@mocha/core/qml";
+} from "@mocha-framework/core";
+import { QMLComponent, qml } from "@mocha-framework/core/qml";
 
 @QMLComponent({
   autoBind: true,
@@ -34,7 +34,7 @@ import { QMLComponent, qml } from "@mocha/core/qml";
           spacing: 24
 
           Text {
-            text: controller.title.value
+            text: this.title.value
             font.pixelSize: 22
             font.bold: true
             color: Theme.colors.text

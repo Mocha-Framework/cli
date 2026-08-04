@@ -1,12 +1,12 @@
 {
-  "name": "@mocha/cli",
-  "version": "0.2.0",
+  "name": "@mocha-framework/cli",
+  "version": "0.2.3-alpha.0",
   "description": "Mocha CLI — project scaffolding, component management, and dev tooling",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "mocha": "./bin/mocha.js"
+    "mocha": "bin/mocha.js"
   },
   "exports": {
     ".": {
@@ -30,10 +30,23 @@
     "commander": "^12.0.0",
     "ora": "^8.0.0",
     "@inquirer/prompts": "^7.0.0",
-    "@mocha/core": "^0.1.0",
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "@mocha-framework/core": "*"
+  },
+  "optionalDependencies": {
+    "vite": "^8.1.5",
+    "@mocha-framework/compiler-web": "*"
   },
   "devDependencies": {
     "tsx": "^4.15.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mocha-Framework/cli.git"
+  },
+  "keywords": [],
+  "bugs": {
+    "url": "https://github.com/Mocha-Framework/cli/issues"
+  },
+  "homepage": "https://github.com/Mocha-Framework/cli#readme"
 }

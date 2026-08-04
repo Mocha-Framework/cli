@@ -1,4 +1,4 @@
-import { Logger } from "@mocha/core";
+import { Logger } from "@mocha-framework/core";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { execSync } from "node:child_process";
@@ -68,7 +68,7 @@ export function packageAppImage(distDir: string, meta: AppImageMeta): void {
     }
   }
 
-  // node_modules for @mocha/bridge-napi resolution
+  // node_modules for @mocha-framework/bridge-napi resolution
   const nativePkgDir = findNativePackageDir();
   if (nativePkgDir) {
     const nodeModulesNative = path.join(usrLib, "node_modules", "@mocha", "bridge-napi");

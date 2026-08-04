@@ -1,7 +1,7 @@
-import { Logger } from "@mocha/core";
+import { Logger } from "@mocha-framework/core";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { getMetaObject } from "@mocha/core";
+import { getMetaObject } from "@mocha-framework/core";
 
 const logger = new Logger("info");
 

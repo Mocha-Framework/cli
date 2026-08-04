@@ -1,5 +1,5 @@
-import { Logger } from "@mocha/core";
-import { DebugServer } from "@mocha/core";
+import { Logger } from "@mocha-framework/core";
+import { DebugServer } from "@mocha-framework/core";
 import * as net from "node:net";
 
 const logger = new Logger("serve");

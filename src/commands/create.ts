@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { join, basename, dirname } from "path";
+import { join, dirname } from "path";
 import { existsSync, mkdirSync, readdirSync, statSync } from "fs";
 import { readFile, writeFile, rm, cp } from "fs/promises";
 import { fileURLToPath } from "url";
@@ -130,7 +130,7 @@ export const createCommand = new Command("create")
       console.log("  npm run dev");
       console.log("");
       console.log(chalk.dim("  For local development with linked packages:"));
-      console.log(chalk.dim("  npm link @mocha/core @mocha/qml @mocha/bridge-napi"));
+      console.log(chalk.dim("  npm link @mocha-framework/core @mocha-framework/qml @mocha-framework/bridge-napi"));
     } else if (templateDir === "node") {
       console.log("  npm install");
       console.log("  npm run dev");
@@ -152,7 +152,6 @@ async function replacePlaceholders(
     const fullPath = join(dir, file);
     if (statSync(fullPath).isDirectory()) {
       if (
-        file === "MochaDS" ||
         file === ".git" ||
         file === "node_modules"
       )
@@ -199,7 +198,7 @@ async function removeI18nSupport(
       content = content.replace(/MochaI18n\.t\("reset"\)/g, '"Reset"');
       content = content.replace(
         /MochaI18n\.t\("count"[\s\S]*?\)/g,
-        '"Count: " + controller.count.value'
+        '"Count: " + this.count.value'
       );
       await writeFile(homePath, content, "utf-8");
     }
@@ -257,59 +256,6 @@ async function generateProject(
   };
   await replacePlaceholders(targetDir, placeholders);
 
-  // Clone MochaDS for ALL project types (QML needs the actual .qml files)
-  const mochaDsDir = join(targetDir, "ui", "MochaDS");
-  mkdirSync(join(targetDir, "ui"), { recursive: true });
-  mkdirSync(mochaDsDir, { recursive: true });
-
-  const originalText = spinner.text;
-  try {
-    spinner.text = "Cloning MochaDS design system from Git...";
-    const { execSync } = await import("child_process");
-    execSync(
-      "git clone --depth 1 https://github.com/is-suzart/mocha-framework.git .",
-      {
-        cwd: mochaDsDir,
-        stdio: "ignore",
-      }
-    );
-
-    const gitDir = join(mochaDsDir, ".git");
-    if (existsSync(gitDir)) {
-      await rm(gitDir, { recursive: true, force: true });
-    }
-
-    const qmlFiles = readdirSync(mochaDsDir).filter((file) =>
-      file.endsWith(".qml")
-    );
-    let qmldirContent = "module MochaDS\n";
-    for (const file of qmlFiles) {
-      const compName = basename(file, ".qml");
-      const fileContent = await readFile(
-        join(mochaDsDir, file),
-        "utf-8"
-      );
-      if (fileContent.includes("pragma Singleton")) {
-        qmldirContent += `singleton ${compName} ${file}\n`;
-      } else {
-        qmldirContent += `${compName} ${file}\n`;
-      }
-    }
-    await writeFile(
-      join(mochaDsDir, "qmldir"),
-      qmldirContent,
-      "utf-8"
-    );
-  } catch (err) {
-    console.log(
-      chalk.red(
-        "\nFailed to clone MochaDS from git. Project created without design system components."
-      )
-    );
-  } finally {
-    spinner.text = originalText;
-  }
-
   // i18n setup for all project types
   const i18nDir = (isHybrid || isNative)
     ? join(targetDir, "src", "i18n")
@@ -345,7 +291,7 @@ async function generateProject(
   }
 
   spinner.info(
-    "MochaDS cloned into ui/MochaDS/. Install dependencies with: npm install"
+    "MochaDS will be installed via @mocha-framework/ds-qml when you run npm install"
   );
 
   if (isHybrid || isNative) {
@@ -359,16 +305,17 @@ async function setupNpmLinkInstructions(targetDir: string) {
 
   let pkg = JSON.parse(await readFile(pkgPath, "utf-8"));
 
-  const mochaDeps = [
-    "@mocha/core",
-    "@mocha/bridge-napi",
-    "@mocha/cli",
-  ];
+  const mochaDeps: Record<string, string> = {
+    "@mocha-framework/core": "^0.2.0-alpha.0",
+    "@mocha-framework/bridge-napi": "^0.2.0-alpha.0",
+    "@mocha-framework/cli": "^0.2.0-alpha.0",
+    "@mocha-framework/ds-qml": "^0.2.0-alpha.0",
+  };
 
-  for (const dep of mochaDeps) {
+  for (const [dep, version] of Object.entries(mochaDeps)) {
     if (!pkg.dependencies?.[dep]) {
       pkg.dependencies = pkg.dependencies || {};
-      pkg.dependencies[dep] = "^0.1.0";
+      pkg.dependencies[dep] = version;
     }
   }
 

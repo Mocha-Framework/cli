@@ -1,5 +1,5 @@
-import { QObject } from "@mocha/core";
-import { QMLComponent, qml } from "@mocha/core/qml";
+import { QObject } from "@mocha-framework/core";
+import { QMLComponent, qml } from "@mocha-framework/core/qml";
 
 @QMLComponent({
   autoBind: true,

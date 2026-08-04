@@ -9,12 +9,13 @@
     "type-gen": "mocha type-gen ./src"
   },
   "dependencies": {
-    "@mocha/core": "^0.1.0",
-    "@mocha/bridge-napi": "^0.1.0"
+    "@mocha-framework/core": "^0.2.0-alpha.0",
+    "@mocha-framework/bridge-napi": "^0.2.0-alpha.0",
+    "@mocha-framework/ds-qml": "^0.2.0-alpha.0"
   },
   "devDependencies": {
-    "@mocha/cli": "^0.1.0",
     "typescript": "^5.5.0",
-    "tsx": "^4.15.0"
+    "tsx": "^4.15.0",
+    "@mocha-framework/cli": "^0.2.0-alpha.0"
   }
 }

@@ -1,4 +1,4 @@
-import { Logger } from "@mocha/core";
+import { Logger } from "@mocha-framework/core";
 import * as esbuild from "esbuild";
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -18,6 +18,13 @@ export interface BuildOptions {
 }
 
 export async function run(args: string[]): Promise<void> {
+  const targetPlatform = detectTarget(args);
+
+  if (targetPlatform === "web") {
+    await buildWeb(args);
+    return;
+  }
+
   const entry = args[0] || findEntry();
   const output = args.indexOf("--output") >= 0
     ? args[args.indexOf("--output") + 1]
@@ -40,7 +47,6 @@ export async function run(args: string[]): Promise<void> {
 
   const entryPath = path.resolve(process.cwd(), entry);
   const outputDir = path.resolve(process.cwd(), output);
-  const targetPlatform = detectTarget(args);
 
   const appMeta = readAppMetaFromSource(entryPath);
   const finalName = appName !== detectAppName() ? appName : (appMeta.name || appName);
@@ -94,7 +100,7 @@ async function buildProject(
     outfile,
     minify,
     sourcemap: sourceMap,
-    external: ["@mocha/bridge-napi"],
+    external: ["@mocha-framework/bridge-napi"],
     banner: {
       js: [
         "import { createRequire } from 'module';",
@@ -126,7 +132,7 @@ function copyNativeBinary(outputDir: string, targetPlatform: string): void {
 
   const nativeDir = findNativePackageDir();
   if (!nativeDir) {
-    logger.warn("@mocha/bridge-napi not found — native binary will not be bundled");
+    logger.warn("@mocha-framework/bridge-napi not found — native binary will not be bundled");
     return;
   }
 
@@ -391,5 +397,51 @@ async function packageProject(distDir: string, format: string, meta: PackageMeta
   if (format === "dmg") {
     logger.warn("[package] .dmg packaging not yet implemented");
     return;
+  }
+}
+
+async function buildWeb(args: string[]): Promise<void> {
+  logger.info("Building Mocha web application...");
+
+  const entry = args[0] || findEntry();
+  if (!entry) {
+    logger.error("No entry file specified and no default found");
+    process.exit(1);
+  }
+
+  const output = args.indexOf("--output") >= 0
+    ? args[args.indexOf("--output") + 1]
+    : args.indexOf("-o") >= 0
+      ? args[args.indexOf("-o") + 1]
+      : ".mocha/web";
+
+  try {
+    const { generateWebProject } = await import("@mocha-framework/compiler-web/codegen");
+    const result = await generateWebProject({
+      srcDir: "src",
+      outDir: output,
+      verbose: true,
+    });
+
+    logger.info(`Web build complete.`);
+    logger.info(`  Files written: ${result.filesWritten.length}`);
+    logger.info(`  Routes: ${result.routes.length}`);
+    logger.info(`  Output: ${output}/`);
+
+    if (result.warnings.length > 0) {
+      logger.warn(`  Warnings: ${result.warnings.length}`);
+      for (const w of result.warnings.slice(0, 5)) {
+        logger.warn(`    ${w}`);
+      }
+    }
+  } catch (err: any) {
+    if (err.code === "ERR_MODULE_NOT_FOUND") {
+      logger.error(
+        "@mocha-framework/compiler-web not found. Install it: npm install @mocha-framework/compiler-web"
+      );
+    } else {
+      logger.error("Web build failed:", err.message);
+    }
+    process.exit(1);
   }
 }

@@ -2,8 +2,8 @@ import {
   QObject,
   QProperty,
   qproperty,
-} from "@mocha/core";
-import { QMLComponent, qml } from "@mocha/core/qml";
+} from "@mocha-framework/core";
+import { QMLComponent, qml } from "@mocha-framework/core/qml";
 
 @QMLComponent({
   autoBind: true,
@@ -25,7 +25,7 @@ import { QMLComponent, qml } from "@mocha/core/qml";
       }
 
       Text {
-        text: "Count: " + controller.count.value
+        text: "Count: " + this.count.value
         font.pixelSize: Theme.typography.sizeXl
         color: Theme.colors.subtext0
       }
@@ -36,14 +36,14 @@ import { QMLComponent, qml } from "@mocha/core/qml";
         Button {
           text: "Increment"
           color: "mauve"
-          onClicked: controller.increment()
+          onClicked: this.increment()
         }
 
         Button {
           text: "Reset"
           variant: "secondary"
           color: "green"
-          onClicked: controller.reset()
+          onClicked: this.reset()
         }
       }
     }

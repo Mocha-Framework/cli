@@ -1,5 +1,5 @@
-import { Logger } from "@mocha/core";
-import { TypeGenerator, getAllQMLComponents, QMLTemplateParser } from "@mocha/core/qml";
+import { Logger } from "@mocha-framework/core";
+import { TypeGenerator, getAllQMLComponents, QMLTemplateParser } from "@mocha-framework/core/qml";
 import * as fs from "node:fs";
 import * as path from "node:path";
 

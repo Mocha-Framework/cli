@@ -1,4 +1,4 @@
-import { Logger } from "@mocha/core";
+import { Logger } from "@mocha-framework/core";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
@@ -25,9 +25,25 @@ export async function run(args: string[]): Promise<void> {
   process.env.MOCHA_ENV = "development";
   process.env.MOCHA_ENTRY_DIR = path.dirname(entryPath);
 
-  await import(entryPath);
+  await loadEntry(entryPath);
 
   return new Promise(() => {});
+}
+
+/**
+ * Dynamically import the user entry file, registering the tsx ESM loader
+ * so TypeScript syntax (decorators, type annotations) is parsed at runtime.
+ */
+async function loadEntry(entryPath: string): Promise<void> {
+  try {
+    // @ts-expect-error — tsx has no types; side-effect import registers the loader
+    await import("tsx/esm");
+  } catch {
+    logger.warn(
+      "tsx not found in node_modules — installing it is recommended for .ts entries"
+    );
+  }
+  await import(entryPath);
 }
 
 function findEntry(): string | null {
